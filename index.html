@@ -539,8 +539,23 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
   .card-buy .add-btn{margin-inline-start:0;flex:1}
 }
 
+/* section row — men / women, above the type filters */
+.gender-row{
+  display:flex;flex-wrap:wrap;gap:2px;margin-block:26px 0;
+  border-bottom:1px solid var(--line);
+}
+.gender-pill{
+  appearance:none;background:none;border:0;border-bottom:2px solid transparent;
+  font:inherit;font-size:1rem;font-weight:600;color:var(--muted);
+  padding:.5em .95em .62em;margin-bottom:-1px;cursor:pointer;
+  transition:color .2s ease,border-color .2s ease;
+}
+.gender-pill:hover{color:var(--ink)}
+.gender-pill.is-active{color:var(--ink);border-bottom-color:var(--accent)}
+.gender-n{font-family:var(--font-latin);font-size:.72rem;font-weight:600;opacity:.55}
+
 /* category filter row */
-.cat-row{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 22px}
+.cat-row{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px 22px}
 .cat-pill{
   display:inline-flex;align-items:center;gap:6px;padding:.5em 1.05em;border-radius:999px;
   border:1px solid var(--line);background:transparent;color:var(--ink-2);
@@ -556,7 +571,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
 }
 .empty-cat b{display:block;font-family:var(--font-display);font-size:1.2rem;margin-bottom:8px}
 .empty-cat p{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:46ch;margin:0 auto 18px}
-@media (max-width:560px){.cat-row{gap:6px}.cat-pill{font-size:.8rem;padding:.45em .9em}}
+@media (max-width:560px){.gender-pill{font-size:.92rem;padding:.45em .72em .58em}.cat-row{gap:6px}.cat-pill{font-size:.8rem;padding:.45em .9em}}
 
 /* order submission states */
 .spinner{
@@ -667,6 +682,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
         </div>
         <p class="note" data-en="Premium footwear, with more on the way. Pick a size, add it to your bag and pay on delivery.">أحذية راقية، وفي جديد على الطريق. اختار المقاس وضيفه لشنطتك، والدفع عند الاستلام.</p>
       </div>
+      <div class="gender-row" id="genderRow" role="group" aria-label="تصفية حسب القسم" data-en-aria-label="Filter by section"></div>
       <div class="cat-row" id="catRow" role="group" aria-label="تصفية حسب النوع" data-en-aria-label="Filter by category"></div>
       <div class="grid" id="grid"></div>
     </div>
@@ -886,6 +902,9 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
 
          id        short unique key, p1, p2, p3... (matches the IMG key)
          cat       "sneakers" | "shoes" | "slides" | "boots" — the filter tab it sits under
+         gender    "men" | "women" — the section it belongs to. Leave it null
+                   until the pair is confirmed for a section; it then shows
+                   under الكل only.
          price     number in EGP — the one place to change this pair's price
          ar / en   name  the title the customer reads
                    type  small line under the name (material · colour)
@@ -897,46 +916,55 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
        ------------------------------------------------------------------ */
     products: [
       { id: "p1", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بطبعة بيضا", type: "سليبر مطاطي · أسود",
               desc: "سليبر بنعل داخلي مبطن وحزام عليه طبعة بيضا. خفيف على الرجل، وبيتنضف بقماشة مبلولة." },
         en: { name: "Black slide, white print", type: "Rubber slide · Black",
               desc: "A slide with a padded footbed and a printed strap. Light on the foot, and it wipes clean with a damp cloth." } },
       { id: "p2", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بطبعة غامقة", type: "سليبر مطاطي · أسود",
               desc: "طبعة غامقة على نفس لون الحزام، شكلها هادي وتنفع كل يوم." },
         en: { name: "Black slide, tonal print", type: "Rubber slide · Black",
               desc: "A tonal print on a black strap. Quiet enough to wear every day." } },
       { id: "p3", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر رمادي برسمة حمرا", type: "سليبر مطاطي · رمادي",
               desc: "حزام رمادي برسمة حمرا، ونعل خارجي سميك شوية بيدي ثبات على البلاط." },
         en: { name: "Grey slide, red graphic", type: "Rubber slide · Grey",
               desc: "A grey strap with a red graphic, on a slightly thicker sole that grips smooth floors." } },
       { id: "p4", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود برسمة بيضا", type: "سليبر مطاطي · أسود",
               desc: "أسود برسمة بيضا على الحزام. نفس الراحة، بشكل أوضح شوية." },
         en: { name: "Black slide, white graphic", type: "Rubber slide · Black",
               desc: "Black with a white graphic across the strap. Same comfort, a bit louder." } },
       { id: "p5", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بأحزمة فضية", type: "سليبر مطاطي · أسود",
               desc: "حزام بحلقات فضية على سليبر أسود. بيتلبس في البيت وفي الخروجات." },
         en: { name: "Black slide, buckled strap", type: "Rubber slide · Black",
               desc: "Silver hardware across a black strap. Works at home and out." } },
       { id: "p6", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بحروف بارزة", type: "سليبر مطاطي · أسود",
               desc: "حروف بارزة على الحزام، والباقي أسود سادة. أهدى موديل في المجموعة." },
         en: { name: "Black slide, embossed lettering", type: "Rubber slide · Black",
               desc: "Raised lettering on the strap, plain black everywhere else. The quietest pair here." } },
       { id: "p7", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بطبعة شبكة بيضا", type: "سليبر مطاطي · أسود",
               desc: "طبعة شبكة بيضا على حزام أسود، ونعل داخلي مبطن. شكل جريء وبسيط في نفس الوقت." },
         en: { name: "Black slide, white web print", type: "Rubber slide · Black",
               desc: "A white web print across a black strap, on a padded footbed. Bold and simple at once." } },
       { id: "p8", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بنقش محفور", type: "سليبر مطاطي · أسود",
               desc: "نقش محفور على الحزام بنفس لون الأسود، بيبان مع الضوء. شكل هادي بيكمل أي لبس." },
         en: { name: "Black slide, embossed pattern", type: "Rubber slide · Black",
               desc: "A pattern pressed into a black strap, the same black as the rest. It shows in the light and stays quiet." } },
       { id: "p9", cat: "slides", price: 200,
+        gender: "men",
         ar: { name: "سليبر أسود بحروف بيضا وخط أحمر", type: "سليبر مطاطي · أسود",
               desc: "حروف بيضا كبيرة على الحزام مع خط أحمر رفيع تحتها. أوضح موديل في الكولكشن." },
         en: { name: "Black slide, white lettering with a red line", type: "Rubber slide · Black",
@@ -958,10 +986,24 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
   ];
   var cat = "all";
 
+  /* Section row, above the type filters. A product shows in a section when
+     its gender matches; products with no gender yet show under "all" only. */
+  var GENDERS = [
+    { id: "all", ar: "الكل", en: "All" },
+    { id: "men", ar: "رجالي", en: "Men" },
+    { id: "women", ar: "حريمي", en: "Women" }
+  ];
+  var gender = "all";
+
+  function inGender(p) { return gender === "all" || p.gender === gender; }
   function inCat(p) { return cat === "all" || p.cat === cat; }
   function catName(c) { return lang === "en" ? c.en : c.ar; }
+  function genderName(g) { return lang === "en" ? g.en : g.ar; }
   function catCount(id) {
-    return id === "all" ? STORE.products.length : STORE.products.filter(function (p) { return p.cat === id; }).length;
+    return STORE.products.filter(function (p) { return inGender(p) && (id === "all" || p.cat === id); }).length;
+  }
+  function genderCount(id) {
+    return id === "all" ? STORE.products.length : STORE.products.filter(function (p) { return p.gender === id; }).length;
   }
 
   var GOVS = [
@@ -995,6 +1037,12 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     soonText: { ar: "بنضيف موديلات القسم ده قريبًا. كلمنا على واتساب لو بتدور على حاجة معينة.", en: "We are adding styles to this category soon. Message us on WhatsApp if you are looking for something specific." },
     soonBtn: { ar: "اسأل على واتساب", en: "Ask on WhatsApp" },
     soonWa: { ar: "أهلاً شو ستوري، عايز أعرف إمتى هينزل جديد", en: "Hi Shoe Story, I would like to know when new styles arrive" },
+    menSoonTitle: { ar: "قسم الرجالي قريبًا", en: "Men's section coming soon" },
+    menSoonText: { ar: "بنضيف موديلات الرجالي قريبًا. كلمنا على واتساب وقولنا بتدور على إيه وإحنا نبلغك أول ما تنزل.", en: "We are adding men's styles soon. Message us on WhatsApp, tell us what you are looking for, and we will let you know when they land." },
+    menSoonWa: { ar: "أهلاً شو ستوري، عايز أعرف إمتى هينزل قسم الرجالي", en: "Hi Shoe Story, I would like to know when the men's section arrives" },
+    womenSoonTitle: { ar: "قسم الحريمي قريبًا", en: "Women's section coming soon" },
+    womenSoonText: { ar: "بنضيف موديلات الحريمي قريبًا. كلمنا على واتساب وقولنا بتدور على إيه وإحنا نبلغك أول ما تنزل.", en: "We are adding women's styles soon. Message us on WhatsApp, tell us what you are looking for, and we will let you know when they land." },
+    womenSoonWa: { ar: "أهلاً شو ستوري، عايز أعرف إمتى هينزل قسم الحريمي", en: "Hi Shoe Story, I would like to know when the women's section arrives" },
     shipOther: { ar: "الشحن لباقي المحافظات بنأكده معاك على واتساب قبل ما نرسل الأوردر.", en: "For governorates outside Cairo and Giza we confirm the shipping cost with you on WhatsApp before dispatch." },
     pending: { ar: "يتحدد", en: "TBC" },
     checkout: { ar: "إتمام الطلب", en: "Checkout" },
@@ -1142,7 +1190,26 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     syncLock();
   }
 
-  /* ---------- categories ---------- */
+  /* ---------- sections + categories ---------- */
+  function renderGenderRow() {
+    var row = document.getElementById("genderRow");
+    if (!row) return;
+    row.innerHTML = GENDERS.map(function (g) {
+      var n = genderCount(g.id);
+      var on = gender === g.id;
+      return '<button type="button" class="gender-pill' + (on ? " is-active" : "") + '" data-gender="' + g.id + '" aria-pressed="' + on + '">' +
+        esc(genderName(g)) + (n && g.id !== "all" ? ' <span class="gender-n">' + num(n) + "</span>" : "") + "</button>";
+    }).join("");
+    row.querySelectorAll(".gender-pill").forEach(function (b) {
+      b.onclick = function () {
+        gender = b.getAttribute("data-gender");
+        renderGenderRow();
+        renderCatRow();
+        renderGrid();
+      };
+    });
+  }
+
   function renderCatRow() {
     var row = document.getElementById("catRow");
     if (!row) return;
@@ -1164,10 +1231,17 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
   /* ---------- grid ---------- */
   function renderGrid() {
     var g = document.getElementById("grid");
-    var list = STORE.products.filter(inCat);
+    var section = STORE.products.filter(inGender);
+    var list = section.filter(inCat);
     if (!list.length) {
-      g.innerHTML = '<div class="empty-cat"><b>' + t("soonTitle") + "</b><p>" + t("soonText") + "</p>" +
-        '<a class="btn btn--ghost" href="' + waLink(t("soonWa")) + '" target="_blank" rel="noopener">' + t("soonBtn") + "</a></div>";
+      var title = t("soonTitle"), text = t("soonText"), wa = t("soonWa");
+      if (!section.length && (gender === "men" || gender === "women")) {
+        title = t(gender + "SoonTitle");
+        text = t(gender + "SoonText");
+        wa = t(gender + "SoonWa");
+      }
+      g.innerHTML = '<div class="empty-cat"><b>' + title + "</b><p>" + text + "</p>" +
+        '<a class="btn btn--ghost" href="' + waLink(wa) + '" target="_blank" rel="noopener">' + t("soonBtn") + "</a></div>";
       return;
     }
     g.innerHTML = list.map(function (p, i) {
@@ -1556,6 +1630,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     });
     try { localStorage.setItem("ss-lang", lang); } catch (e) {}
 
+    renderGenderRow();
     renderCatRow();
     renderGrid();
     renderCart();
