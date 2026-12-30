@@ -634,8 +634,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
         </div>
         <ul class="hero-meta">
           <li><b id="styleCount">٩ موديلات</b></li>
-          <li><span data-en="Sizes EU 41–45">مقاسات ٤١–٤٥</span></li>
-          <li><span data-en="Cash on delivery">دفع عند الاستلام</span></li>
+                    <li><span data-en="Cash on delivery">دفع عند الاستلام</span></li>
         </ul>
       </div>
       <div class="hero-media reveal">
@@ -693,8 +692,8 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
           <div class="principle">
             <span class="num">01</span>
             <div>
-              <h3 data-en="Sizes 41 to 45">مقاسات من ٤١ لـ ٤٥</h3>
-              <p data-en="Every style on the site comes in that range, and we tell you if one runs small.">كل موديل على الموقع بالمقاسات دي، وبنقولك لو مقاس بيجي أصغر من المعتاد.</p>
+              <h3 data-en="Ask about your size">اسأل عن مقاسك</h3>
+              <p data-en="Not sure which size you need? Message us on WhatsApp and we will help you pick the right one.">لو مش متأكد من مقاسك، ابعتلنا على واتساب وإحنا نساعدك تختار.</p>
             </div>
           </div>
           <div class="principle">
@@ -1003,7 +1002,6 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     cartNote: { ar: "الدفع عند الاستلام · توصيل لكل المحافظات", en: "Cash on delivery · delivery across Egypt" },
     waAsk: { ar: "اسأل على واتساب", en: "Ask on WhatsApp" },
     waAskMsg: { ar: "أهلاً شو ستوري، عايز أعرف أكتر عن", en: "Hi Shoe Story, I would like to know more about" },
-    note1: { ar: "مقاسات من ٤١ لـ ٤٥", en: "EU sizes 41 to 45" },
     note2: { ar: "استبدال المقاس — كلمنا على واتساب", en: "Size swaps, just message us" },
     note3: { ar: "الدفع عند الاستلام", en: "Cash on delivery" },
     checkoutTitle: { ar: "إتمام الطلب", en: "Checkout" },
@@ -1269,7 +1267,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     wa.textContent = t("waAsk");
     wa.href = waLink(t("waAskMsg") + " " + l.name);
     document.getElementById("sheetNotes").innerHTML =
-      "<li>" + t("note1") + "</li><li>" + t("note2") + "</li><li>" + t("note3") + "</li>";
+      "<li>" + t("note2") + "</li><li>" + t("note3") + "</li>";
   }
 
   /* ---------- checkout ---------- */
