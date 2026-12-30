@@ -555,6 +555,18 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
 .empty-cat p{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:46ch;margin:0 auto 18px}
 @media (max-width:560px){.cat-row{gap:6px}.cat-pill{font-size:.8rem;padding:.45em .9em}}
 
+/* order submission states */
+.spinner{
+  width:30px;height:30px;margin:4px auto 16px;border-radius:50%;
+  border:2.5px solid rgba(20,17,14,.15);border-top-color:var(--accent);
+  animation:sspin .8s linear infinite;
+}
+@keyframes sspin{to{transform:rotate(360deg)}}
+.confirm-mark--fail{background:var(--bone-3);color:var(--ink);font-family:var(--font-latin)}
+
+.wa-alt{display:block;text-align:center;font-size:.78rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+.wa-alt:hover{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -858,6 +870,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
 
   var STORE = {
     whatsapp: "201113522931",      /* international format, digits only */
+    endpoint: "https://script.google.com/macros/s/AKfycbwoF3SLYF1gXCbnhUh79ui2SiEkbRQjEaMKrVciWN049PcMzkdVkX871keKLbi_eTxp/exec",
     shipping: {                    /* EGP per governorate. Anything not listed here is quoted per order on WhatsApp */
       "القاهرة": 60,
       "الجيزة": 60
@@ -1014,6 +1027,16 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     errPhone: { ar: "اكتب رقم موبايل مصري صحيح (١١ رقم)", en: "Enter a valid Egyptian mobile (11 digits)" },
     errGov: { ar: "اختار المحافظة", en: "Choose your governorate" },
     errAddr: { ar: "اكتب العنوان بالتفصيل", en: "Enter your full address" },
+    sendingTitle: { ar: "بنسجل طلبك", en: "Placing your order" },
+    sendingText: { ar: "ثانية واحدة، بنبعت الطلب للمتجر.", en: "One moment, we are sending it to the shop." },
+    placedTitle: { ar: "تم استلام طلبك", en: "Order received" },
+    placedText: { ar: "سجلنا طلبك، وهنكلمك على الرقم اللي كتبته لتأكيد الطلب والميعاد.", en: "We have your order. We will call the number you gave us to confirm it and the delivery." },
+    failTitle: { ar: "الطلب ما اتسجلش أونلاين", en: "We could not place it online" },
+    failText: { ar: "حصلت مشكلة في الاتصال. ابعتلنا نفس الطلب على واتساب بالزر تحت، وإحنا نأكده معاك على طول.", en: "The connection dropped. Send the same order to us on WhatsApp with the button below and we will confirm it with you right away." },
+    retry: { ar: "جرّب تاني", en: "Try again" },
+    waAlt: { ar: "مش عايز تسجل الطلب هنا؟ ابعتلنا على واتساب", en: "Prefer WhatsApp? Message us instead" },
+    waAltMsg: { ar: "أهلاً شو ستوري، عايز أطلب:", en: "Hi Shoe Story, I would like to order:" },
+    sendWaCopy: { ar: "ابعت نسخة على واتساب", en: "Send a copy on WhatsApp" },
     orderPlaced: { ar: "طلبك جاهز", en: "Your order is ready" },
     orderPlacedText: { ar: "دوس على الزر تحت وابعته على واتساب، وإحنا نأكد الطلب ونبدأ الشحن.", en: "Tap the button below to send it to us on WhatsApp, and we will confirm and ship." },
     orderNo: { ar: "رقم الطلب", en: "Order no." },
@@ -1298,11 +1321,16 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
         '<div class="os-line" style="border:0;padding-top:12px"><b id="osTotLabel"></b><span class="v" style="font-weight:600" id="osTot"></span></div>' +
         '<p class="cart-note cart-note--ask" id="osShipNote" hidden>' + t("shipOther") + "</p>" +
         '<button class="btn btn--accent" type="submit" form="orderForm">' + t("placeOrder") + "</button>" +
+        '<a class="wa-alt" id="checkoutWa" target="_blank" rel="noopener">' + t("waAlt") + "</a>" +
         '<p class="cart-note">' + t("codNote") + "</p>" +
       "</aside>";
 
     document.getElementById("backToCart").onclick = function () { closeCheckout(); openCart(); };
     document.getElementById("orderForm").addEventListener("submit", placeOrder);
+    var waAltEl = document.getElementById("checkoutWa");
+    if (waAltEl) {
+      waAltEl.href = waLink(t("waAltMsg") + "\n" + itemsBlock());
+    }
     var fGov = document.getElementById("fGov");
     if (cartGov) fGov.value = cartGov;
     fGov.addEventListener("change", function () { cartGov = fGov.value; updateCheckoutTotals(); });
@@ -1374,48 +1402,130 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     return out.join("\n");
   }
 
-  function placeOrder(e) {
-    e.preventDefault();
-    var data = validate();
-    if (!data) return;
-    var no = orderNumber();
-    var sub = subtotal();
-    var total = sub + (shipRate(data.gov) || 0);
-    var text = buildOrderText(no, data, total);
+  var submitting = false;
+
+  function itemsBlock() {
+    return cart.map(function (it) {
+      var p = pget(it.id); if (!p) return null;
+      var l = L(p);
+      return l.name + " — " + t("size") + " " + it.size + " × " + it.qty + " = " + (p.price * it.qty) + " EGP";
+    }).filter(Boolean).join("\n");
+  }
+
+  function postOrder(ctx) {
+    var body = new URLSearchParams({
+      name: ctx.data.name,
+      phone: ctx.data.phone,
+      governorate: ctx.data.gov,
+      address: ctx.data.addr,
+      items: ctx.items,
+      subtotal: String(ctx.sub),
+      shipping: String(ctx.rate || 0),
+      total: String(ctx.total),
+      order: ctx.no,
+      notes: ctx.notes,
+      source: "site",
+      hp: ""
+    });
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    return fetch(STORE.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: body,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (timer) clearTimeout(timer);
+      return !!(d && d.ok);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return false;
+    });
+  }
+
+  function renderConfirm(state, ctx) {
+    var body = document.getElementById("checkoutBody");
+    var mark = state === "pending"
+      ? '<div class="spinner" aria-hidden="true"></div>'
+      : state === "ok" ? '<div class="confirm-mark">✓</div>' : '<div class="confirm-mark confirm-mark--fail">!</div>';
+    var title = state === "pending" ? t("sendingTitle") : state === "ok" ? t("placedTitle") : t("failTitle");
+    var text = state === "pending" ? t("sendingText") : state === "ok" ? t("placedText") : t("failText");
+    var number = state === "ok" ? '<div class="order-no">' + t("orderNo") + " " + ctx.no + "</div>" : "";
     var lines = cart.map(function (it) {
       var p = pget(it.id); if (!p) return "";
       var l = L(p);
       return '<div class="os-line"><span>' + esc(l.name) + "<small>" + t("size") + " " + num(it.size) + " × " + num(it.qty) + "</small></span>" +
         '<span class="v">' + money(p.price * it.qty) + "</span></div>";
     }).join("");
+    var waBtn = '<a class="btn ' + (state === "fail" ? "btn--accent" : "btn--ghost") + '" id="confirmWa" target="_blank" rel="noopener">' +
+      (state === "fail" ? t("sendWa") : t("sendWaCopy")) + "</a>";
+    var actions;
+    if (state === "ok") {
+      actions = '<button class="btn btn--accent" type="button" id="confirmDone">' + t("backToShop") + "</button>" + waBtn;
+    } else if (state === "fail") {
+      actions = waBtn +
+        '<button class="btn btn--ghost" type="button" id="confirmRetry">' + t("retry") + "</button>" +
+        '<button class="btn btn--ghost" type="button" id="confirmDone">' + t("backToShop") + "</button>";
+    } else {
+      actions = "";
+    }
 
-    document.getElementById("checkoutBody").innerHTML =
+    body.innerHTML =
       '<div class="confirm">' +
-        '<div class="confirm-mark">✓</div>' +
-        "<h2>" + t("orderPlaced") + "</h2>" +
-        "<p>" + t("orderPlacedText") + "</p>" +
-        '<div class="order-no">' + t("orderNo") + " " + no + "</div>" +
+        mark +
+        "<h2>" + title + "</h2>" +
+        "<p>" + text + "</p>" +
+        number +
         '<div class="recap">' + lines +
-          '<div class="os-line"><span>' + t("shipping") + '</span><span class="v">' + (shipRate(data.gov) == null ? t("shipPending") : money(shipRate(data.gov))) + "</span></div>" +
-          '<div class="os-line"><b>' + (shipRate(data.gov) == null ? t("totalItems") : t("total")) + '</b><span class="v">' + money(total) + "</span></div>" +
+          '<div class="os-line"><span>' + t("shipping") + '</span><span class="v">' + (ctx.rate == null ? t("shipPending") : money(ctx.rate)) + "</span></div>" +
+          '<div class="os-line"><b>' + (ctx.rate == null ? t("totalItems") : t("total")) + '</b><span class="v">' + money(ctx.total) + "</span></div>" +
         "</div>" +
-        (shipRate(data.gov) == null ? '<p class="cart-note cart-note--ask">' + t("shipOther") + "</p>" : "") +
-        '<div class="confirm-actions">' +
-          '<a class="btn btn--accent" id="confirmWa" target="_blank" rel="noopener">' + t("sendWa") + "</a>" +
-          '<button class="btn btn--ghost" type="button" id="confirmDone">' + t("backToShop") + "</button>" +
-        "</div>" +
-        '<p class="confirm-note">' + t("confirmNote") + "</p>" +
+        (ctx.rate == null ? '<p class="cart-note cart-note--ask">' + t("shipOther") + "</p>" : "") +
+        (actions ? '<div class="confirm-actions">' + actions + "</div>" : "") +
+        (state === "fail" ? "" : '<p class="confirm-note">' + t("confirmNote") + "</p>") +
       "</div>";
 
-    document.getElementById("confirmWa").href = waLink(text);
-    document.getElementById("confirmDone").onclick = function () {
+    if (state !== "pending") document.getElementById("confirmWa").href = waLink(ctx.text);
+    var done = document.getElementById("confirmDone");
+    if (done) done.onclick = function () {
       closeCheckout();
       document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
     };
+    var retry = document.getElementById("confirmRetry");
+    if (retry) retry.onclick = function () {
+      if (submitting) return;
+      submitting = true;
+      renderConfirm("pending", ctx);
+      postOrder(ctx).then(function (ok) {
+        submitting = false;
+        renderConfirm(ok ? "ok" : "fail", ctx);
+        if (ok) { cart = []; saveCart(); renderCart(); }
+      });
+    };
+  }
 
-    cart = [];
-    saveCart();
-    renderCart();
+  function placeOrder(e) {
+    e.preventDefault();
+    if (submitting) return;
+    var data = validate();
+    if (!data) return;
+    var no = orderNumber();
+    var sub = subtotal();
+    var rate = shipRate(data.gov);
+    var total = sub + (rate || 0);
+    var ctx = {
+      no: no, data: data, sub: sub, rate: rate, total: total,
+      text: buildOrderText(no, data, total),
+      items: itemsBlock(),
+      notes: (data.notes ? data.notes + " | " : "") + (rate == null ? "الشحن: يتأكد على واتساب (خارج القاهرة والجيزة)" : "")
+    };
+    submitting = true;
+    renderConfirm("pending", ctx);
+    postOrder(ctx).then(function (ok) {
+      submitting = false;
+      renderConfirm(ok ? "ok" : "fail", ctx);
+      if (ok) { cart = []; saveCart(); renderCart(); }
+    });
   }
 
   /* ---------- language ---------- */
