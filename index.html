@@ -1409,7 +1409,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     }
     g.innerHTML = list.map(function (p, i) {
       var l = L(p);
-      return '<article class="card reveal" style="--d:' + ((i % 3) * 70) + 'ms">' +
+      return '<article class="card" style="--d:' + ((i % 3) * 70) + 'ms">' +
         '<button class="card-media' + (p.fit === "contain" ? " is-wide" : "") + '" type="button" data-open="' + p.id + '" aria-label="' + esc(l.name) + '">' +
           '<img class="' + (p.fit === "contain" ? "is-contain" : "") + '" src="' + IMG[p.id] + '" width="640" height="640" alt="' + esc(l.type) + '" loading="lazy" decoding="async">' +
           (p.badge ? '<span class="badge">' + t(p.badge === "new" ? "badgeNew" : "badgeBest") + "</span>" : "") +
