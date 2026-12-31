@@ -1620,7 +1620,7 @@ html[dir="ltr"] .sheet.is-open{transform:translate(-50%,-50%) scale(1)}
     document.getElementById("sheetPrice").innerHTML = '<span class="price">' + money(p.price) + "</span>" +
       (p.oldPrice ? '<span class="price price--old">' + money(p.oldPrice) + "</span>" : "");
     document.getElementById("sheetDesc").textContent = l.desc;
-    document.getElementById("sheetSizes").innerHTML = SIZES.map(function (s) {
+    document.getElementById("sheetSizes").innerHTML = (p.sizes && p.sizes.length ? p.sizes : SIZES).map(function (s) {
       var out = (p.soldOut || []).indexOf(s) > -1;
       return '<button type="button" class="size" data-size="' + s + '"' + (out ? " disabled" : "") +
         (sheet.size === s ? ' aria-pressed="true"' : "") + ">" + num(s) + "</button>";
